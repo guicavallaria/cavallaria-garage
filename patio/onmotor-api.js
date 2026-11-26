@@ -25,12 +25,13 @@ const ORCAMENTO_DETALHES_MS = 120_000; // tempo máximo por rodada lendo OS fora
 const cacheDetalhes = new Map();
 
 class OnmotorApiClient {
-  constructor({ nome = 'cavallaria', baseUrl, user, pass, deviceCode, fetchImpl = globalThis.fetch, arquivoSessao, log = () => {}, agoraFn = () => new Date(), timeoutMs = TIMEOUT_MS, orcamentoDetalhesMs = ORCAMENTO_DETALHES_MS } = {}) {
+  constructor({ nome = 'cavallaria', baseUrl, user, pass, vars = 'ONMOTOR_USER/ONMOTOR_PASS', deviceCode, fetchImpl = globalThis.fetch, arquivoSessao, log = () => {}, agoraFn = () => new Date(), timeoutMs = TIMEOUT_MS, orcamentoDetalhesMs = ORCAMENTO_DETALHES_MS } = {}) {
     this.tipo = 'api';
     this.nome = nome;
     this.base = (baseUrl || 'https://cavallaria.onmotor.com').replace(/\/$/, '');
     this.user = user ?? process.env.ONMOTOR_USER;
     this.pass = pass ?? process.env.ONMOTOR_PASS;
+    this.vars = vars; // nomes das variáveis das credenciais, só para as mensagens
     this.fetch = fetchImpl;
     this.log = log;
     this.agoraFn = agoraFn;
@@ -97,7 +98,7 @@ class OnmotorApiClient {
   }
 
   async login() {
-    if (!this.configurado()) throw new Error('ONMOTOR_USER/ONMOTOR_PASS não configurados');
+    if (!this.configurado()) throw new Error(`${this.vars} não configurados`);
     const r = await this.chamar('POST', '/v1/login', { username: this.user, password: this.pass });
     const auth = r.json && r.json.authorization;
     if (r.status >= 200 && r.status < 300 && auth && auth.token) {
@@ -111,7 +112,7 @@ class OnmotorApiClient {
       throw new Error('o Onmotor pediu código de verificação (OTP) para o login automático — libere o login sem código para o usuário do sistema ou informe ONMOTOR_DEVICE_CODE');
     }
     const msg = r.json && typeof r.json.message === 'string' ? r.json.message : `HTTP ${r.status}`;
-    throw new Error(`login no Onmotor recusado (${msg})`);
+    throw new Error(`login no Onmotor recusado (${msg}) — confira ${this.vars}`);
   }
 
   // Chamada autenticada: sem sessão válida, loga antes; 401/403 → loga de novo e repete uma vez.

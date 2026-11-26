@@ -20,11 +20,12 @@ function ehPaginaLogin(html) {
 
 class OnmotorClient {
   // `nome` identifica a fonte (cavallaria | awdyna): cada uma tem seu próprio cookie de sessão.
-  constructor({ nome = 'cavallaria', baseUrl, user, pass, fetchImpl = globalThis.fetch, arquivoSessao, log = () => {} } = {}) {
+  constructor({ nome = 'cavallaria', baseUrl, user, pass, vars = 'ONMOTOR_USER/ONMOTOR_PASS', fetchImpl = globalThis.fetch, arquivoSessao, log = () => {} } = {}) {
     this.nome = nome;
     this.base = (baseUrl || process.env.ONMOTOR_BASE_URL || 'https://cavallaria.onmotor.com.br').replace(/\/$/, '');
     this.user = user ?? process.env.ONMOTOR_USER;
     this.pass = pass ?? process.env.ONMOTOR_PASS;
+    this.vars = vars; // nomes das variáveis das credenciais, só para as mensagens
     this.fetch = fetchImpl;
     this.arquivoSessao = arquivoSessao === undefined
       ? path.join(DATA_DIR, nome === 'cavallaria' ? 'onmotor-session.json' : `onmotor-session-${nome}.json`)
@@ -89,7 +90,7 @@ class OnmotorClient {
   }
 
   async login() {
-    if (!this.configurado()) throw new Error('ONMOTOR_USER/ONMOTOR_PASS não configurados');
+    if (!this.configurado()) throw new Error(`${this.vars} não configurados`);
     const pagina = await this.req('/login');
     const tr = extrairTokenRand(pagina.html);
     if (!tr) throw new Error('página de login sem token/rand (layout mudou?)');
@@ -99,7 +100,7 @@ class OnmotorClient {
       headers: { 'Content-Type': 'application/x-www-form-urlencoded', Referer: this.base + '/login', Origin: this.base },
       body,
     });
-    if (ehPaginaLogin(pos.html) || /\/login(\b|$)/.test(pos.url)) throw new Error('login no Onmotor recusado');
+    if (ehPaginaLogin(pos.html) || /\/login(\b|$)/.test(pos.url)) throw new Error(`login no Onmotor recusado (usuário ou senha errados — confira ${this.vars})`);
     this.salvarSessao();
     this.log('onmotor: login ok');
   }

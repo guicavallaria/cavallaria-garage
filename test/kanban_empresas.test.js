@@ -101,6 +101,10 @@ test('empresa que falha não afeta a outra; o aviso diz qual parou', async () =>
   const est = estadoSyncKanban(db, { agora: new Date('2026-10-30T12:10:00.000Z'), empresas: ['cavallaria', 'awdyna'] });
   assert.equal(est.parada, true);
   assert.match(est.ultimo_erro, /^AWDYNA: login/);
+  // Logo depois da rodada (a Cavallaria ainda em dia): o banner diz qual parou e qual segue normal
+  const logo = estadoSyncKanban(db, { agora: new Date('2026-10-30T12:01:00.000Z'), empresas: ['cavallaria', 'awdyna'] });
+  assert.deepEqual(logo.empresas_paradas, ['AWDYNA']);
+  assert.deepEqual(logo.empresas_normais, ['Cavallaria']);
   assert.equal(est.nunca_sincronizou, false);
   // Voltou: o aviso some, e a carga inicial da AWDYNA acontece só agora
   const r2 = await rodada(db, dasDuas(cliente(), cliente()));
@@ -192,4 +196,20 @@ test('fontes: lê as duas empresas; a AWDYNA pode ser desligada; simulado só co
   const dois = criarClientes({ env: { KANBAN_FONTE: 'mock', KANBAN_MOCK_NOVIDADES_AWDYNA: 'x.html' } });
   assert.deepEqual(dois.map((c) => c.empresa), ['cavallaria', 'awdyna']);
   assert.equal(dois[1].client.arquivo, 'x.html');
+});
+
+test('credenciais: AWDYNA com conta própria (ONMOTOR_AWDYNA_USER/PASS) ou, sem ela, a comum', () => {
+  const { credenciaisDaFonte } = require('../patio/fontes-onmotor');
+  const comum = { ONMOTOR_USER: 'u', ONMOTOR_PASS: 'p' };
+  assert.deepEqual(credenciaisDaFonte('awdyna', comum), { user: 'u', pass: 'p', vars: 'ONMOTOR_USER/ONMOTOR_PASS' });
+  const propria = { ...comum, ONMOTOR_AWDYNA_USER: 'ua', ONMOTOR_AWDYNA_PASS: 'pa' };
+  assert.deepEqual(credenciaisDaFonte('awdyna', propria), { user: 'ua', pass: 'pa', vars: 'ONMOTOR_AWDYNA_USER/ONMOTOR_AWDYNA_PASS' });
+  assert.equal(credenciaisDaFonte('cavallaria', propria).user, 'u', 'a Cavallaria segue na comum');
+  assert.equal(credenciaisDaFonte('awdyna', { ...comum, ONMOTOR_AWDYNA_USER: 'ua' }).user, 'u', 'só o usuário, sem a senha, não vale');
+  // Os clientes do kanban (Onmotor novo e antigo) recebem a conta de cada empresa
+  const cs = criarClientes({ env: propria });
+  assert.deepEqual(cs.map((c) => [c.empresa, c.client.user, c.client.pass, c.client.vars]), [
+    ['cavallaria', 'u', 'p', 'ONMOTOR_USER/ONMOTOR_PASS'],
+    ['awdyna', 'ua', 'pa', 'ONMOTOR_AWDYNA_USER/ONMOTOR_AWDYNA_PASS'],
+  ]);
 });

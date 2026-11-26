@@ -27,7 +27,8 @@ npm test               # testes (node:test, sem dependência extra)
 | `ONMOTOR_DEVICE_CODE` | não | só se o Onmotor novo pedir código de verificação no login automático |
 | `ONMOTOR_BASE_URL` | não | sistema antigo (só com `TIPO=html`), padrão `https://cavallaria.onmotor.com.br` |
 | `PATIO_AWDYNA_ENABLED` | não | `false` desliga a 2ª fonte (AWDYNA). Padrão: ligada |
-| `ONMOTOR_AWDYNA_BASE_URL` | não | padrão `https://awdyna.onmotor.com.br` (mesmas credenciais) |
+| `ONMOTOR_AWDYNA_BASE_URL` | não | padrão `https://awdyna.onmotor.com.br` |
+| `ONMOTOR_AWDYNA_USER` / `ONMOTOR_AWDYNA_PASS` | não | conta própria da AWDYNA no Onmotor (as duas). Sem elas, a AWDYNA usa `ONMOTOR_USER`/`ONMOTOR_PASS`. **Nunca commitar.** |
 | `PATIO_SYNC_ENABLED` | não | `false` desliga o job automático (o botão "Sincronizar agora" continua) |
 | `PATIO_SYNC_INTERVAL_MIN` | não | intervalo do job (padrão 30). A janela é fixa: **seg–sex, 07:30–19:00, America/Sao_Paulo** |
 | `TZ` | recomendado | `America/Sao_Paulo` — o container do Railway roda em UTC |

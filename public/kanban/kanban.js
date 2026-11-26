@@ -313,7 +313,11 @@
       const desde = s.parada_desde ? horaBR(s.parada_desde) : '—';
       const dia = s.parada_desde && dataBR(s.parada_desde).slice(0, 10) !== dataBR(new Date().toISOString()).slice(0, 10)
         ? ` de ${dataBR(s.parada_desde).slice(0, 10)}` : '';
-      b.innerHTML = `Sincronização com Onmotor parada desde ${desde}${dia}` + (s.ultimo_erro ? `<small>${esc(s.ultimo_erro)}</small>` : '');
+      // Só uma das empresas parou: diz qual, e que a outra segue normal.
+      const parcial = (s.empresas_normais || []).length && (s.empresas_paradas || []).length;
+      const quem = parcial ? ` da ${s.empresas_paradas.join(' e ')}` : '';
+      const normais = parcial ? ` · ${s.empresas_normais.join(' e ')} ${s.empresas_normais.length > 1 ? 'normais' : 'normal'}` : '';
+      b.innerHTML = esc(`Sincronização com Onmotor${quem} parada desde ${desde}${dia}${normais}`) + (s.ultimo_erro ? `<small>${esc(s.ultimo_erro)}</small>` : '');
       b.hidden = false;
     } else if (!estado.fonte_configurada) {
       b.classList.add('kb-banner-info');

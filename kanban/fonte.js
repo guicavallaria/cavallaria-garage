@@ -1,10 +1,11 @@
 // Quais Onmotor o kanban lê: Cavallaria e AWDYNA (mesmo login), reais (padrão) ou simulados
 // (KANBAN_FONTE=mock), como o prompt pede para o desenvolvimento. O real usa o mesmo cliente HTTP
-// e o mesmo cookie de sessão do pátio (conta de automação em ONMOTOR_USER/ONMOTOR_PASS).
+// e o mesmo cookie de sessão do pátio (conta de automação em ONMOTOR_USER/ONMOTOR_PASS; a AWDYNA pode ter
+// a sua em ONMOTOR_AWDYNA_USER/ONMOTOR_AWDYNA_PASS — patio/fontes-onmotor.js → credenciaisDaFonte).
 // KANBAN_AWDYNA_ENABLED=false tira a AWDYNA da leitura sem mexer nos cards que já existem.
 const { OnmotorClient } = require('../patio/onmotor');
 const { OnmotorApiClient } = require('../patio/onmotor-api');
-const { tipoDaFonte, baseDaFonte } = require('../patio/fontes-onmotor');
+const { tipoDaFonte, baseDaFonte, credenciaisDaFonte } = require('../patio/fontes-onmotor');
 const { OnmotorMock } = require('./onmotor-mock');
 
 function modoFonte(env = process.env) {
@@ -29,9 +30,10 @@ function criarClienteDe(empresa, { log = () => {}, env = process.env } = {}) {
   }
   if (!fonteConfigurada(env)) return null;
   const baseUrl = baseDaFonte(empresa, env);
+  const cred = credenciaisDaFonte(empresa, env);
   return tipoDaFonte(empresa, env) === 'api'
-    ? new OnmotorApiClient({ nome: empresa, baseUrl, log })
-    : new OnmotorClient({ nome: empresa, baseUrl, log });
+    ? new OnmotorApiClient({ nome: empresa, baseUrl, log, ...cred })
+    : new OnmotorClient({ nome: empresa, baseUrl, log, ...cred });
 }
 
 // Clientes novos por rodada: eles recarregam o cookie salvo, que o pátio também atualiza.

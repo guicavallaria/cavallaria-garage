@@ -433,6 +433,7 @@ function estadoDaEmpresa(db, empresa, { agora, intervaloMin, janela }) {
 
 // Estado para o banner do kanban. `empresas` = as lidas hoje (padrão: todas que já têm log). O banner
 // aparece se QUALQUER uma parou, e o erro diz qual; "lido às" mostra a leitura mais recente.
+// `empresas_paradas` / `empresas_normais` (rótulos) deixam o banner dizer "AWDYNA parada… · Cavallaria normal".
 function estadoSyncKanban(db, { agora = new Date(), intervaloMin = 2, janela = JANELA_KANBAN, empresas = null } = {}) {
   const lista = empresas || db.prepare('SELECT DISTINCT empresa FROM kb_sync_log').all().map((r) => r.empresa);
   const estados = lista.map((e) => estadoDaEmpresa(db, e, { agora, intervaloMin, janela }));
@@ -448,6 +449,8 @@ function estadoSyncKanban(db, { agora = new Date(), intervaloMin = 2, janela = J
     parada_desde: paradas.length ? desde[0] || null : null,
     ultima_ok_em: comOk.length ? comOk[comOk.length - 1] : null,
     ultima_tentativa_em: tentativas.length ? tentativas[tentativas.length - 1] : null,
+    empresas_paradas: varias ? paradas.map((e) => rotuloEmpresa(e.empresa)) : [],
+    empresas_normais: varias ? estados.filter((e) => !e.parada).map((e) => rotuloEmpresa(e.empresa)) : [],
     ultimo_erro: comErro.length ? comErro.map((e) => (varias ? `${rotuloEmpresa(e.empresa)}: ${e.ultima.erro}` : e.ultima.erro)).join(' · ') : null,
     em_andamento: estados.some((e) => e.ultima && !e.ultima.terminado_em),
     carga_inicial_em: lerEstado(db, 'carga_inicial_em'),

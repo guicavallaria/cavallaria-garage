@@ -73,6 +73,9 @@ test('login recusado vira erro claro (sem vazar credenciais)', async () => {
   });
   const c = new OnmotorClient({ baseUrl: 'https://x', user: 'u', pass: 'segredo', fetchImpl, arquivoSessao: null });
   await assert.rejects(() => c.novidadesHtml(), (e) => /recusado/.test(e.message) && !/segredo/.test(e.message));
+  // A mensagem diz quais variáveis conferir (só os nomes)
+  const awd = new OnmotorClient({ nome: 'awdyna', baseUrl: 'https://x', user: 'u', pass: 'segredo', vars: 'ONMOTOR_AWDYNA_USER/ONMOTOR_AWDYNA_PASS', fetchImpl, arquivoSessao: null });
+  await assert.rejects(() => awd.novidadesHtml(), (e) => e.message.includes('usuário ou senha errados — confira ONMOTOR_AWDYNA_USER/ONMOTOR_AWDYNA_PASS') && !/segredo/.test(e.message));
 });
 
 test('sem credenciais configuradas → erro explícito', async () => {

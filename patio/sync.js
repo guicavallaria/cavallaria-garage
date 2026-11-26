@@ -5,7 +5,7 @@
 // só quando TODAS falham a rodada conta como erro. Nunca "zera" o pátio.
 const { OnmotorClient } = require('./onmotor');
 const { OnmotorApiClient } = require('./onmotor-api');
-const { tipoDaFonte, baseDaFonte } = require('./fontes-onmotor');
+const { tipoDaFonte, baseDaFonte, credenciaisDaFonte } = require('./fontes-onmotor');
 const { parseNovidades, texto } = require('./parser');
 const { aplicarSync } = require('./reconciliar');
 const { reconciliarAgendaHoje } = require('./agenda');
@@ -14,7 +14,7 @@ const { agoraSP } = require('./tz');
 
 const MAX_DETALHES_POR_SYNC = 15; // cada detalhe é um GET de ~350 KB na página da OS
 
-// Fontes lidas. As duas usam as mesmas credenciais (ONMOTOR_USER/PASS).
+// Fontes lidas. Credenciais: ONMOTOR_USER/PASS, ou ONMOTOR_AWDYNA_USER/PASS para a AWDYNA (credenciaisDaFonte).
 function fontes(env = process.env) {
   const fonte = (nome) => ({ nome, tipo: tipoDaFonte(nome, env), baseUrl: baseDaFonte(nome, env) });
   const lista = [fonte('cavallaria')];
@@ -26,7 +26,7 @@ function clientesPadrao(log) {
   const map = new Map();
   for (const f of fontes()) {
     const Cliente = f.tipo === 'api' ? OnmotorApiClient : OnmotorClient;
-    map.set(f.nome, new Cliente({ nome: f.nome, baseUrl: f.baseUrl, log }));
+    map.set(f.nome, new Cliente({ nome: f.nome, baseUrl: f.baseUrl, log, ...credenciaisDaFonte(f.nome) }));
   }
   return map;
 }
