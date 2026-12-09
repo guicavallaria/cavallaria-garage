@@ -1082,112 +1082,18 @@ document.getElementById('btnEditarDoInfo').addEventListener('click', () => {
   if (agendamentoInfoAtual) abrirModalEdicao(agendamentoInfoAtual);
 });
 
-// ---------- WhatsApp status ----------
-let waStatusAtual = 'disconnected';
-let waStatusInterval = null;
-
-async function verificarStatusWA() {
-  const { status, qrDataUrl, erro } = await fetch('/api/whatsapp/status').then((r) => r.json());
-  waStatusAtual = status;
-
-  const dot = document.getElementById('waStatusDot');
-  const txt = document.getElementById('waStatusTxt');
-  dot.className = 'wa-dot';
-  if (status === 'ready') {
-    dot.classList.add('wa-dot-on');
-    txt.textContent = 'WhatsApp ✓';
-  } else if (status === 'qr' || status === 'connecting') {
-    dot.classList.add('wa-dot-wait');
-    txt.textContent = status === 'qr' ? 'Escanear QR' : 'Conectando…';
-    // Atualiza QR no modal se estiver aberto
-    const qrImg = document.getElementById('qrImage');
-    const qrLoading = document.getElementById('qrLoading');
-    if (qrDataUrl && qrImg) {
-      qrImg.src = qrDataUrl;
-      qrImg.classList.remove('hidden');
-      qrLoading.classList.add('hidden');
-    }
-  } else {
-    dot.classList.add('wa-dot-off');
-    txt.textContent = 'WhatsApp';
-  }
-
-  // Atualiza botões de enviar no modal de lembretes
-  document.querySelectorAll('.btn-enviar-lembrete').forEach((btn) => {
-    btn.disabled = status !== 'ready';
-    if (status === 'ready' && btn.textContent === '📵 Desconectado') btn.textContent = '📤 Enviar';
-    if (status !== 'ready' && !btn.classList.contains('enviado') && !btn.classList.contains('erro')) {
-      btn.textContent = '📵 Desconectado';
-    }
-  });
-
-  // Atualiza mensagem de status no modal QR
-  const msgEl = document.getElementById('qrStatusMsg');
-  if (msgEl) {
-    if (status === 'ready') msgEl.textContent = '✅ Conectado com sucesso!';
-    else if (status === 'qr') msgEl.textContent = 'Aguardando escaneamento do QR Code…';
-    else if (status === 'connecting') msgEl.textContent = erro ? `⚠️ ${erro}` : 'Conectando, aguarde…';
-    else msgEl.textContent = erro ? `⚠️ Erro: ${erro}` : 'Desconectado. Clique em Reconectar para gerar um novo QR.';
-  }
-}
-
-document.getElementById('btnWAStatus').addEventListener('click', async () => {
-  await verificarStatusWA();
-  document.getElementById('qrImage').classList.add('hidden');
-  document.getElementById('qrLoading').classList.remove('hidden');
-  document.getElementById('modalQR').classList.remove('hidden');
-  await verificarStatusWA();
-  // Polling enquanto modal aberto e não conectado
-  if (waStatusAtual !== 'ready') {
-    waStatusInterval = setInterval(async () => {
-      await verificarStatusWA();
-      if (waStatusAtual === 'ready') {
-        clearInterval(waStatusInterval);
-        waStatusInterval = null;
-      }
-    }, 3000);
-  }
-});
-
-document.getElementById('btnFecharQR').addEventListener('click', () => {
-  clearInterval(waStatusInterval);
-  waStatusInterval = null;
-  document.getElementById('modalQR').classList.add('hidden');
-});
-
-document.getElementById('btnReconectarWA').addEventListener('click', async () => {
-  document.getElementById('qrImage').classList.add('hidden');
-  document.getElementById('qrLoading').classList.remove('hidden');
-  document.getElementById('qrStatusMsg').textContent = 'Reiniciando conexão…';
-  await fetch('/api/whatsapp/reconectar', { method: 'POST' });
-  clearInterval(waStatusInterval);
-  waStatusInterval = setInterval(async () => {
-    await verificarStatusWA();
-    if (waStatusAtual === 'ready') {
-      clearInterval(waStatusInterval);
-      waStatusInterval = null;
-    }
-  }, 3000);
-});
-
-async function desfazerLembrete(id, card, enviarBtn) {
+async function desfazerLembrete(id, card) {
   await fetch(`/api/agendamentos/${id}/lembrete`, { method: 'DELETE' });
   card.classList.remove('lembrete-card-enviado');
   const badge = card.querySelector('.lembrete-enviado-badge');
   if (badge) badge.remove();
-  if (enviarBtn) {
-    enviarBtn.textContent = waStatusAtual === 'ready' ? '📤 Enviar' : '📵 Desconectado';
-    enviarBtn.classList.remove('enviado');
-    enviarBtn.disabled = waStatusAtual !== 'ready';
-  }
 }
 
 // ---------- Modal de lembretes WhatsApp ----------
-document.getElementById('btnLembrete').addEventListener('click', async () => {
+document.getElementById('btnLembrete').addEventListener('click', () => {
   document.getElementById('lembreteData').value = dataAtual;
   document.getElementById('lembreteResultado').innerHTML = '';
   document.getElementById('modalLembrete').classList.remove('hidden');
-  await verificarStatusWA();
 });
 
 document.getElementById('btnFecharLembrete').addEventListener('click', () => {
@@ -1224,7 +1130,6 @@ document.getElementById('btnGerarLembretes').addEventListener('click', async () 
       const msgExibicao = corpoMsg;                 // textarea e "copiar mensagem" mostram SÓ a mensagem (sem telefone)
       const msgEnc = encodeURIComponent(corpoMsg);
       const telCopiaEnc = encodeURIComponent(tel);  // telefone formatado p/ o botão "copiar telefone"
-      const telRaw = encodeURIComponent(telefoneDigitos(a.telefone));
       const corpoEnc = encodeURIComponent(corpoMsg);
       const waLink = `https://wa.me/55${telefoneDigitos(a.telefone)}?text=${corpoEnc}`;
 
@@ -1249,9 +1154,6 @@ document.getElementById('btnGerarLembretes').addEventListener('click', async () 
             <button type="button" class="btn-copiar-tel-lembrete btn-ghost" data-telcopy="${telCopiaEnc}">📞 Copiar telefone</button>
             <button type="button" class="btn-copiar-lembrete btn-ghost" data-msg="${msgEnc}">📋 Copiar mensagem</button>
             <a href="${waLink}" target="_blank" class="btn-ghost btn-wa-link">💬 Abrir no WhatsApp</a>
-            <button type="button" class="btn-enviar-lembrete btn-primary ${jaEnviado ? 'enviado' : ''}" data-id="${a.id}" data-tel="${telRaw}" data-corpo="${corpoEnc}" ${jaEnviado || waStatusAtual !== 'ready' ? 'disabled' : ''}>
-              ${jaEnviado ? '✅ Enviado' : waStatusAtual === 'ready' ? '📤 Enviar' : '📵 Desconectado'}
-            </button>
           </div>
         </div>`;
     });
@@ -1286,61 +1188,10 @@ document.getElementById('btnGerarLembretes').addEventListener('click', async () 
     });
   });
 
-  document.querySelectorAll('.btn-enviar-lembrete').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      const telefone = decodeURIComponent(btn.dataset.tel);
-      const mensagem = decodeURIComponent(btn.dataset.corpo);
-      const agendamento_id = Number(btn.dataset.id);
-      btn.disabled = true;
-      btn.textContent = 'Enviando…';
-      const resp = await fetch('/api/whatsapp/enviar', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ telefone, mensagem, agendamento_id }),
-      });
-      if (resp.ok) {
-        btn.textContent = '✅ Enviado';
-        btn.classList.add('enviado');
-        // Atualizar badge sem recarregar a lista inteira
-        const card = btn.closest('.lembrete-card');
-        card.classList.add('lembrete-card-enviado');
-        const agora = new Date();
-        const enviadoEm = `${String(agora.getDate()).padStart(2,'0')}/${String(agora.getMonth()+1).padStart(2,'0')}/${agora.getFullYear()} ${String(agora.getHours()).padStart(2,'0')}:${String(agora.getMinutes()).padStart(2,'0')}`;
-        const badge = document.createElement('div');
-        badge.className = 'lembrete-enviado-badge';
-        badge.innerHTML = `✅ Lembrete enviado em ${enviadoEm} <button type="button" class="btn-desfazer-lembrete" data-id="${agendamento_id}">Desfazer</button>`;
-        card.querySelector('.lembrete-card-header').insertAdjacentElement('afterend', badge);
-        badge.querySelector('.btn-desfazer-lembrete').addEventListener('click', () => desfazerLembrete(agendamento_id, card, btn));
-      } else {
-        const { erro } = await resp.json();
-        btn.textContent = '❌ Erro';
-        btn.classList.add('erro');
-        btn.title = erro;
-        // Mostra o motivo no próprio card — antes só existia como tooltip,
-        // então o operador não tinha como saber o que deu errado.
-        const cardErro = btn.closest('.lembrete-card');
-        let msgErro = cardErro.querySelector('.lembrete-erro');
-        if (!msgErro) {
-          msgErro = document.createElement('div');
-          msgErro.className = 'lembrete-erro';
-          cardErro.appendChild(msgErro);
-        }
-        msgErro.textContent = `⚠️ ${erro}`;
-        setTimeout(() => {
-          btn.textContent = '📤 Enviar';
-          btn.classList.remove('erro');
-          btn.disabled = false;
-        }, 3000);
-      }
-    });
-  });
-
   document.querySelectorAll('.btn-desfazer-lembrete').forEach((btn) => {
     btn.addEventListener('click', () => {
       const id = Number(btn.dataset.id);
-      const card = btn.closest('.lembrete-card');
-      const enviarBtn = card.querySelector('.btn-enviar-lembrete');
-      desfazerLembrete(id, card, enviarBtn);
+      desfazerLembrete(id, btn.closest('.lembrete-card'));
     });
   });
 });
@@ -1381,5 +1232,4 @@ document.getElementById('btnLogout').addEventListener('click', async () => {
 (async function init() {
   await carregarBase();
   await carregarAgenda();
-  verificarStatusWA();
 })();

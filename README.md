@@ -18,9 +18,9 @@ npm test               # testes (node:test, sem dependência extra)
 |---|---|---|
 | `APP_PASSWORD` | sim | senha única de acesso ao app |
 | `SESSION_SECRET` | sim | segredo das sessões |
-| `DATA_DIR` | no Railway: `/data` | pasta do SQLite, da sessão do WhatsApp e dos relatórios do pós-vendas (volume) |
+| `DATA_DIR` | no Railway: `/data` | pasta do SQLite e dos relatórios do pós-vendas (volume) |
 | `POSVENDAS_UPLOAD_TOKEN` | p/ pós-vendas | token do push dos relatórios semanais |
-| `CHROME_PATH` | definido no Dockerfile | Chrome usado pelo WhatsApp |
+| `CHROME_PATH` | definido no Dockerfile | Chrome que imprime os PDFs do kanban |
 | `ONMOTOR_USER` / `ONMOTOR_PASS` | p/ painel de pátio e kanban | conta do Onmotor usada pelo servidor (somente leitura da Pátio/Novidades). **Nunca commitar.** |
 | `ONMOTOR_CAVALLARIA_TIPO` / `ONMOTOR_AWDYNA_TIPO` | não | `api` = Onmotor novo, `html` = antigo. Padrão: Cavallaria `api`, AWDYNA `html` (ver `docs/kanban-os/10-onmotor-novo.md`) |
 | `ONMOTOR_API_BASE_URL` | não | Onmotor novo da Cavallaria, padrão `https://cavallaria.onmotor.com` |

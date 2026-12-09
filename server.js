@@ -3,8 +3,6 @@ const path = require('path');
 const os = require('os');
 const session = require('express-session');
 const db = require('./db');
-const wa = require('./whatsapp');
-wa.inicializar();
 const posvendas = require('./posvendas');
 const patioRoutes = require('./patio/routes');
 const { reconciliarAgendaHoje } = require('./patio/agenda');
@@ -647,31 +645,8 @@ setInterval(() => {
   for (const res of sseClients) res.write(': keepalive\n\n');
 }, 25000);
 
-// ---------- WhatsApp ----------
-app.get('/api/whatsapp/status', (req, res) => {
-  res.json(wa.getStatus());
-});
-
-app.post('/api/whatsapp/reconectar', (req, res) => {
-  wa.reconectar();
-  res.json({ ok: true });
-});
-
-app.post('/api/whatsapp/enviar', async (req, res) => {
-  const { telefone, mensagem, agendamento_id } = req.body;
-  if (!telefone || !mensagem) return res.status(400).json({ erro: 'telefone e mensagem são obrigatórios' });
-  try {
-    await wa.enviarMensagem(telefone, mensagem);
-    if (agendamento_id) {
-      db.prepare("UPDATE agendamentos SET lembrete_enviado_em = datetime('now','localtime') WHERE id = ?").run(Number(agendamento_id));
-      broadcast();
-    }
-    res.json({ ok: true });
-  } catch (err) {
-    res.status(400).json({ erro: err.message });
-  }
-});
-
+// Lembretes: a recepção manda pelo próprio WhatsApp ("Abrir no WhatsApp"). A conexão automática
+// (whatsapp-web.js) saiu em 09/12/2026: não era usada desde 07/2026. "Desfazer" limpa a marca antiga.
 app.delete('/api/agendamentos/:id/lembrete', (req, res) => {
   db.prepare('UPDATE agendamentos SET lembrete_enviado_em = NULL WHERE id = ?').run(Number(req.params.id));
   broadcast();

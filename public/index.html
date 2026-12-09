@@ -18,10 +18,6 @@
       <div id="dataAvisoChip" class="data-aviso-chip hidden"></div>
     </div>
     <div class="topbar-actions">
-      <button id="btnWAStatus" class="btn-wa-status" title="Status do WhatsApp">
-        <span id="waStatusDot" class="wa-dot wa-dot-off"></span>
-        <span id="waStatusTxt">WhatsApp</span>
-      </button>
       <button id="btnLembrete" class="btn-ghost" title="Lembrete de agendamento">🔔 Lembretes</button>
       <a href="/kanban" class="btn-ghost" title="Kanban de ordens de serviço" style="text-decoration:none">🗂️ Kanban de OS</a>
       <a href="/posvendas" id="lnkPosvendas" class="btn-ghost" title="Portal de pós-vendas" style="text-decoration:none">📞 Pós-vendas</a>
@@ -194,31 +190,6 @@
         <div class="spacer"></div>
         <button type="button" id="btnAdiantarPular" class="btn-ghost">Não, deixar como está</button>
         <button type="button" id="btnAdiantarAplicar" class="btn-primary">Aplicar</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal QR Code WhatsApp -->
-  <div id="modalQR" class="modal-overlay hidden">
-    <div class="modal modal-qr">
-      <h2>Conectar WhatsApp</h2>
-      <div id="qrInstructions">
-        <ol class="qr-steps">
-          <li>Abra o <strong>WhatsApp</strong> no celular</li>
-          <li>Toque em <strong>Dispositivos conectados</strong></li>
-          <li>Toque em <strong>Conectar dispositivo</strong></li>
-          <li>Aponte a câmera para o QR Code abaixo</li>
-        </ol>
-      </div>
-      <div id="qrImageArea" class="qr-image-area">
-        <div id="qrLoading" class="qr-loading">Aguardando QR Code…</div>
-        <img id="qrImage" class="hidden" alt="QR Code WhatsApp" />
-      </div>
-      <p id="qrStatusMsg" class="qr-status-msg"></p>
-      <div class="modal-actions">
-        <button type="button" id="btnReconectarWA" class="btn-ghost">🔄 Reconectar</button>
-        <div class="spacer"></div>
-        <button type="button" id="btnFecharQR" class="btn-ghost">Fechar</button>
       </div>
     </div>
   </div>

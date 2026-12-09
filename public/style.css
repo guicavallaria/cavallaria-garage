@@ -409,11 +409,6 @@ hr { border: none; border-top: 1px solid #e5e7eb; margin: 14px 0; }
   background: #fff8e1; border: 1px solid #f0c36d;
   color: #6b4f00; font-size: 12.5px;
 }
-.lembrete-erro {
-  margin-top: 8px; padding: 7px 9px; border-radius: 6px;
-  background: #fdf1f0; border: 1px solid #e6b3ad;
-  color: #8a2a20; font-size: 12px; line-height: 1.45;
-}
 .lembrete-card-enviado { border-color: #a5d6a7; background: #f1f8f1; }
 .lembrete-enviado-badge {
   font-size: 12px; color: #2e7d32; font-weight: 600;
@@ -431,28 +426,3 @@ hr { border: none; border-top: 1px solid #e5e7eb; margin: 14px 0; }
   display: inline-block;
 }
 .btn-wa-link:hover { background: #d8dae2; }
-.btn-enviar-lembrete { font-size: 12.5px; padding: 5px 12px; }
-.btn-enviar-lembrete.enviado { background: #2e7d32; }
-.btn-enviar-lembrete.erro { background: #c0392b; }
-.btn-enviar-lembrete:disabled { opacity: 0.55; cursor: not-allowed; }
-
-/* Status WhatsApp na topbar */
-.btn-wa-status {
-  display: flex; align-items: center; gap: 6px;
-  background: rgba(255,255,255,0.12); color: #fff;
-  border: none; border-radius: 6px; padding: 8px 12px;
-  font-size: 13px; cursor: pointer;
-}
-.btn-wa-status:hover { background: rgba(255,255,255,0.22); }
-.wa-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
-.wa-dot-on  { background: #4caf50; box-shadow: 0 0 6px #4caf50; }
-.wa-dot-wait { background: #ff9800; }
-.wa-dot-off { background: #888; }
-
-/* Modal QR */
-.modal-qr { width: 400px; text-align: center; }
-.qr-steps { text-align: left; font-size: 13px; line-height: 1.8; color: #444; padding-left: 18px; margin: 0 0 14px; }
-.qr-image-area { min-height: 220px; display: flex; align-items: center; justify-content: center; }
-.qr-loading { color: #888; font-size: 13px; }
-#qrImage { width: 220px; height: 220px; border-radius: 8px; border: 1px solid #e5e7eb; }
-.qr-status-msg { font-size: 13px; color: #555; margin: 10px 0 0; min-height: 20px; }

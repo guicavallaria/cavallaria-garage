@@ -275,7 +275,7 @@ async function renderizarPdf(html, { rodapeHtml, chromePath = caminhoChrome() } 
   const browser = await puppeteer.launch({
     executablePath: chromePath,
     headless: true,
-    // Mesmo conjunto que funciona no Railway para o WhatsApp (sem --single-process/--no-zygote: dão SIGTRAP).
+    // Conjunto que funciona no Railway (sem --single-process/--no-zygote: dão SIGTRAP com o Chrome for Testing).
     args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--disable-gpu', '--no-first-run', '--disable-extensions'],
   });
   try {
