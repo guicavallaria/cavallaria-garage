@@ -2,7 +2,11 @@
 builder = "dockerfile"
 
 [deploy]
-startCommand = "node server.js"
+# tini recolhe os processos que o Chrome deixa para trás (PDFs do kanban, WhatsApp). Sem ele, o
+# node ficava com eles como "zumbis": 687 em 13 dias até bater o limite de 1000 processos do
+# container, e o Chrome não abria mais (PDFs travados em "sendo gerado", 09/12/2026). -s: recolhe
+# mesmo que o Railway não o ponha como processo 1.
+startCommand = "/usr/bin/tini -s -- node server.js"
 healthcheckPath = "/login"
 healthcheckTimeout = 30
 restartPolicyType = "on_failure"

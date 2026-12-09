@@ -15,6 +15,7 @@ RUN apt-get update && apt-get install -y \
   libxdamage1 \
   libxrandr2 \
   xdg-utils \
+  tini \
   python3 \
   make \
   g++ \

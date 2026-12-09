@@ -18,6 +18,29 @@ function limparLocks() {
   varrer(path.join(DATA_DIR, 'whatsapp-session'));
 }
 
+// O perfil do Chrome do WhatsApp fica no volume /data (434 MB). Em 09/12/2026 ele tinha enchido o volume:
+// 24 cópias de 9,4 MB da lista de certificados revogados (CertificateRevocation/<versão>, uma nova a cada
+// ~10 h, as velhas nunca apagadas) e ~130 MB de cache. Nada disso é a sessão (o login fica em IndexedDB /
+// Local Storage). Limpa antes de abrir o Chrome; --disable-component-update para de baixar essas listas.
+const CACHES_DO_PERFIL = ['Cache', 'Code Cache', 'GPUCache', 'DawnGraphiteCache', 'DawnWebGPUCache'];
+function limparCacheDoPerfil(raiz = path.join(DATA_DIR, 'whatsapp-session')) {
+  const apagar = (p) => { try { fs.rmSync(p, { recursive: true, force: true }); return true; } catch (_) { return false; } };
+  let apagados = 0;
+  const perfis = (() => { try { return fs.readdirSync(raiz, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => path.join(raiz, e.name)); } catch (_) { return []; } })();
+  for (const perfil of perfis) {
+    const crl = path.join(perfil, 'CertificateRevocation');
+    try {
+      const versoes = fs.readdirSync(crl).filter((n) => /^\d+$/.test(n)).sort((a, b) => Number(b) - Number(a));
+      for (const v of versoes.slice(1)) if (apagar(path.join(crl, v))) apagados++; // fica só a mais nova
+    } catch (_) { /* sem a pasta */ }
+    for (const c of CACHES_DO_PERFIL) {
+      const p = path.join(perfil, 'Default', c);
+      if (fs.existsSync(p) && apagar(p)) apagados++;
+    }
+  }
+  return apagados;
+}
+
 let client = null;
 let status = 'disconnected'; // 'disconnected' | 'qr' | 'connecting' | 'ready'
 let qrDataUrl = null;
@@ -29,6 +52,8 @@ function inicializar() {
   inicializado = true;
 
   limparLocks();
+  const limpos = limparCacheDoPerfil();
+  if (limpos) console.log(`WhatsApp: ${limpos} pasta(s) de cache do Chrome apagada(s) do volume.`);
 
   client = new Client({
     authStrategy: new LocalAuth({ dataPath: path.join(DATA_DIR, 'whatsapp-session') }),
@@ -42,6 +67,7 @@ function inicializar() {
         '--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage',
         '--disable-accelerated-2d-canvas', '--disable-gpu',
         '--no-first-run', '--disable-extensions',
+        '--disable-component-update', // não baixa as listas de certificados que enchiam o volume
       ],
     },
   });
@@ -151,4 +177,4 @@ function reconectar() {
   encerrar.then(() => inicializar());
 }
 
-module.exports = { inicializar, getStatus, enviarMensagem, reconectar };
+module.exports = { inicializar, getStatus, enviarMensagem, reconectar, limparCacheDoPerfil };
